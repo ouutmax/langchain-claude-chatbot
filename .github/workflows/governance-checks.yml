@@ -1,0 +1,56 @@
+name: Governance Checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  governance:
+    name: Governance controls
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: pip install -r requirements-ci.txt
+
+      - name: Check risk-register.csv exists
+        run: |
+          test -f governance/risk-register.csv || { echo "::error::governance/risk-register.csv is missing"; exit 1; }
+          echo "OK: risk-register.csv found"
+
+      - name: Check ai-governance-policy.md exists
+        run: |
+          test -f governance/ai-governance-policy.md || { echo "::error::governance/ai-governance-policy.md is missing"; exit 1; }
+          echo "OK: ai-governance-policy.md found"
+
+      - name: Run PII protection tests
+        run: pytest tests/test_privacy.py -v
+
+      - name: Run Human Oversight tests
+        run: pytest tests/test_human_review.py -v
+
+      - name: Run Audit Logging tests
+        run: pytest tests/test_audit_logging.py -v
+
+      - name: Run Prompt Injection guard tests
+        run: pytest tests/test_prompt_guard.py -v
+
+  dependency-audit:
+    name: Dependency vulnerability report (informational)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pip-audit
+      - name: pip-audit requirements.txt
+        run: pip-audit -r requirements.txt --no-deps --disable-pip
