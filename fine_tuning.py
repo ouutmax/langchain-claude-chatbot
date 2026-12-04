@@ -3,6 +3,7 @@ from langchain.schema import BaseRetriever
 from langchain.vectorstores import VectorStore
 from langchain.schema import Document
 from pydantic import BaseModel
+from app.prompt_guard import sanitize_context
  
 class RedisProductRetriever(BaseRetriever, BaseModel):
     vectorstore: VectorStore
@@ -12,7 +13,9 @@ class RedisProductRetriever(BaseRetriever, BaseModel):
  
     def combine_metadata(self, doc) -> str:
         metadata = doc.metadata
-        return (
+        # Governance: product texts come from an external catalogue and are put
+        # straight into the prompt, so hidden instructions are neutralised here.
+        return sanitize_context(
            "Item Name: " + metadata["item_name"] + ". " +
            "Item Description: " + metadata["bullet_point"] + ". " +
            "Item Keywords: " + metadata["item_keywords"] + "."

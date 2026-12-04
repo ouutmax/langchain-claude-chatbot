@@ -3,6 +3,11 @@ import streamlit as st
 from streamlit_chat import message
 
 from conversation_chain import chatbot
+from app.governed_chatbot import GovernedChatbot
+
+# Governance: every request goes through PII masking, prompt guard,
+# human review and audit logging before it reaches OpenAI / Claude.
+governed_chatbot = GovernedChatbot(chatbot)
 
 
 # From here down is all the StreamLit UI.
@@ -36,6 +41,8 @@ _If you see errors kindly refresh the page_
 """
 
 st.markdown(summary)
+st.info("ℹ️ You are talking to an AI assistant. Do not share personal data. "
+        "Questions about refunds, discounts, child safety or health are passed to a human specialist.")
 
     
 
@@ -53,7 +60,7 @@ user_input = get_text(question)
 
 if user_input:
     question = user_input
-    result = chatbot(
+    result = governed_chatbot(
         {"question": user_input, "chat_history": chat_history}
     )
     chat_history.append((result["question"], result["answer"]))

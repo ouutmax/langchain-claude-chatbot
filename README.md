@@ -1,3 +1,30 @@
+# 🛡️ AI Governance fork (Laboratory Work 7)
+
+Это форк [DonGuillotine/langchain-claude-chatbot](https://github.com/DonGuillotine/langchain-claude-chatbot), в который добавлены механизмы AI Governance.
+
+| Что | Где |
+|---|---|
+| Анализ безопасности исходного проекта (9 уязвимостей) | [`governance/security-analysis.md`](governance/security-analysis.md) |
+| Реестр рисков | [`governance/risk-register.csv`](governance/risk-register.csv) |
+| Политика AI Governance | [`governance/ai-governance-policy.md`](governance/ai-governance-policy.md) |
+| Маскирование PII | `app/privacy.py` |
+| Human oversight (`PENDING_REVIEW`) | `app/human_review.py` |
+| Аудит-лог | `app/audit_logger.py` |
+| Защита от prompt injection | `app/prompt_guard.py` |
+| Обёртка над цепочкой LangChain | `app/governed_chatbot.py` (подключена в `main.py`) |
+| Тесты | `tests/` |
+| CI | `.github/workflows/governance-checks.yml` |
+
+Изменения в исходных файлах: `main.py` (обёртка и баннер), `conversation_chain.py` (убран verbose/stdout, исправлен шаблон без `{question}`, правила в промпте, новые разделители), `fine_tuning.py` (очистка текста каталога).
+
+```bash
+pip install -r requirements-ci.txt
+pytest -v                    # тесты governance (API-ключи не нужны)
+python demo_governance.py    # демо: оригинал vs защищённая версия + аудит-лог
+```
+
+---
+
 ![Frame 5](https://github.com/DonGuillotine/langchain-claude-chatbot/assets/89584431/91cfd06d-09da-42d3-9779-f8f27d17ed79)
 
 
